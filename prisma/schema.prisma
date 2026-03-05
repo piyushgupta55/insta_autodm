@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  createdAt DateTime @default(now())
+
+  instagramAccount InstagramAccount?
+  automations      Automation[]
+}
+
+model InstagramAccount {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  accessToken String
+  instagramId String   @unique
+  username    String
+  connectedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Automation {
+  id           String   @id @default(cuid())
+  userId       String
+  keyword      String
+  replyMessage String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs AutomationLog[]
+}
+
+model AutomationLog {
+  id           String   @id @default(cuid())
+  automationId String
+  commenterId  String
+  dmSentAt     DateTime @default(now())
+  success      Boolean
+
+  automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+}
