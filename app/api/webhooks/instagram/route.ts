@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAutomationByKeyword, saveLog, getInstagramAccount } from "@/lib/storage";
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         const payload = await request.json();
+        console.log("Received webhook payload:", JSON.stringify(payload, null, 2));
 
         // Check if the event is from a page/instagram subscription
         if (payload.object === "instagram") {
@@ -32,22 +34,14 @@ export async function POST(request: Request) {
                             if (commentText && commenterId) {
                                 console.log(`Received comment from ${commenterId}: "${commentText}"`);
 
-                                // Hardcoded mock automation
-                                // TODO: Replace with DB lookup for matching Automation keywords based on user's Instagram account
-                                // const automation = await prisma.automation.findFirst({
-                                //   where: { keyword: commentText, isActive: true },
-                                // });
-                                const mockAutomation = {
-                                    keyword: "dm",
-                                    replyMessage: "Thanks for commenting! Check your DMs 👋",
-                                };
+                                const automation = getAutomationByKeyword(commentText);
 
-                                if (commentText === mockAutomation.keyword) {
+                                if (automation) {
                                     console.log(`Keyword matched! Sending DM to ${commenterId}...`);
 
                                     // Send DM via Graph API
-                                    // TODO: Use dynamic Instagram access token from DB for the specific user
-                                    const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+                                    const igAccount = getInstagramAccount(automation.userId);
+                                    const accessToken = igAccount?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN;
 
                                     const response = await fetch(`https://graph.facebook.com/v18.0/me/messages`, {
                                         method: "POST",
@@ -57,17 +51,29 @@ export async function POST(request: Request) {
                                         },
                                         body: JSON.stringify({
                                             recipient: { id: commenterId },
-                                            message: { text: mockAutomation.replyMessage },
+                                            message: { text: automation.replyMessage },
                                         }),
                                     });
 
                                     if (response.ok) {
                                         console.log("✅ DM sent successfully");
-                                        // TODO: Log success in database AutomationLog
+                                        saveLog({
+                                            id: Math.random().toString(36).substring(7),
+                                            automationId: automation.id,
+                                            commenterId,
+                                            dmSentAt: new Date().toISOString(),
+                                            success: true
+                                        });
                                     } else {
                                         const errorData = await response.json();
                                         console.error("❌ Failed to send DM:", errorData);
-                                        // TODO: Log failure in database AutomationLog
+                                        saveLog({
+                                            id: Math.random().toString(36).substring(7),
+                                            automationId: automation.id,
+                                            commenterId,
+                                            dmSentAt: new Date().toISOString(),
+                                            success: false
+                                        });
                                     }
                                 }
                             }

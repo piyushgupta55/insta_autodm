@@ -1,8 +1,10 @@
-import Link from "next/link";
+import { getInstagramAccount } from "@/lib/storage";
 
 export default async function DashboardPage() {
-    // TODO: Fetch user session and user's connected InstagramAccount from Prisma
-    const connectedAccount: { username: string } | null = null as any; // Set dynamically once DB is ready
+    const userId = "dummy_user_id"; // Mock logged-in user
+    const connectedAccount = getInstagramAccount(userId) || null;
+
+    const oauthUrl = "https://www.instagram.com/oauth/authorize?force_reauth=true&client_id=1582093546384968&redirect_uri=https://insta-autodm.vercel.app/api/auth/callback/instagram&response_type=code&scope=instagram_business_basic%2Cinstagram_business_manage_messages%2Cinstagram_business_manage_comments%2Cinstagram_business_content_publish%2Cinstagram_business_manage_insights";
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-neutral-100 p-8">
@@ -33,12 +35,12 @@ export default async function DashboardPage() {
                             Connect your Instagram Professional account to start creating auto DMs and engaging with your audience automatically.
                         </p>
 
-                        <Link
-                            href="/api/auth/signin/instagram"
+                        <a
+                            href={oauthUrl}
                             className="w-full px-6 py-3 font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg shadow-sm"
                         >
                             Connect Instagram
-                        </Link>
+                        </a>
                     </div>
                 )}
             </div>

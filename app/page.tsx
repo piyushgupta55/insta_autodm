@@ -17,7 +17,7 @@ export default function Home() {
             href="/dashboard"
             className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium rounded-full text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 transform decoration-none"
           >
-            Get Started &mdash; It's Free
+            Get Started &mdash; It&apos;s Free
             <svg
               className="ml-3 -mr-1 h-5 w-5"
               fill="currentColor"

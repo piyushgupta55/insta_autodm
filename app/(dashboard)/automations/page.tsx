@@ -57,13 +57,27 @@ export default function AutomationsPage() {
         }
     };
 
-    const toggleAutomationActive = (id: string) => {
-        // TODO: Send active/inactive PATCH to an API endpoint connected to DB
+    const toggleAutomationActive = async (id: string) => {
+        const target = automations.find((a) => a.id === id);
+        if (!target) return;
+
+        const newStatus = !target.isActive;
+
         setAutomations((prev) =>
             prev.map((auto) =>
-                auto.id === id ? { ...auto, isActive: !auto.isActive } : auto
+                auto.id === id ? { ...auto, isActive: newStatus } : auto
             )
         );
+
+        try {
+            await fetch("/api/automations", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, isActive: newStatus }),
+            });
+        } catch (err) {
+            console.error("Failed to toggle status", err);
+        }
     };
 
     return (
@@ -134,7 +148,7 @@ export default function AutomationsPage() {
                         </div>
                     ) : automations.length === 0 ? (
                         <div className="text-center py-10 bg-white rounded-xl shadow-sm border border-gray-200">
-                            <span className="text-gray-500">You don't have any automations yet. Create one above!</span>
+                            <span className="text-gray-500">You don&apos;t have any automations yet. Create one above!</span>
                         </div>
                     ) : (
                         <div className="space-y-3">
@@ -143,7 +157,7 @@ export default function AutomationsPage() {
                                     <div className="space-y-1 pr-6 flex-1">
                                         <div className="flex items-center space-x-2">
                                             <span className="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded">
-                                                "{auto.keyword}"
+                                                &quot;{auto.keyword}&quot;
                                             </span>
                                         </div>
                                         <p className="text-sm text-gray-600 line-clamp-2 mt-2">

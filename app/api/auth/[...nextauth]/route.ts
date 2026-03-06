@@ -16,6 +16,7 @@ const { handlers: { GET, POST } } = NextAuth({
       },
       token: "https://api.instagram.com/oauth/access_token",
       userinfo: "https://graph.instagram.com/me?fields=id,username",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       profile(profile: any) {
         return {
           id: profile.id,
@@ -24,6 +25,12 @@ const { handlers: { GET, POST } } = NextAuth({
       },
     },
   ],
+  secret: process.env.NEXTAUTH_SECRET,
+  debug: true,
+  pages: {
+    signIn: '/dashboard',
+    error: '/dashboard',
+  },
   // TODO: Add Prisma adapter here later when DB is ready
 });
 
